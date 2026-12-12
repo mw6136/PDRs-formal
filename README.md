@@ -1,7 +1,7 @@
 ![Build](https://github.com/mw6136/PDRs-formal/actions/workflows/build.yml/badge.svg)
 
 
-# PDRM-formal: machine-checked derivations for physically-derived manifold models
+# PDRs-formal: machine-checked derivations for physically-derived manifold models
 
 This repository checks, in the proof assistant [Lean 4](https://lean-lang.org) with the
 [Mathlib](https://github.com/leanprover-community/mathlib4) library, the mathematical steps
