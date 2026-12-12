@@ -1,4 +1,4 @@
-![Build](https://github.com/mw6136/pdrm-formal/actions/workflows/build.yml/badge.svg)
+![Build](https://github.com/mw6136/PDRs-formal/actions/workflows/build.yml/badge.svg)
 
 
 # PDRM-formal: machine-checked derivations for physically-derived manifold models
