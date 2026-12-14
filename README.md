@@ -19,7 +19,7 @@ It also checks the equations of earlier work that the two papers build on or com
 Scholtissek et al. 2020), and it proves the correction, or gives a counterexample, for every
 erratum with mathematical content found along the way. The errata, their corrections, and
 the theorem that settles each one are listed in [ERRATA.md](ERRATA.md), with a typeset version
-in [docs/errata.pdf](docs/errata.pdf). Cross-reference, typographical, and reference-list
+in [errata.pdf](errata.pdf). Cross-reference, typographical, and reference-list
 errors in Mueller (2020) are listed separately in [TYPOS.md](TYPOS.md).
 
 To build the project on GitHub without installing anything, follow
@@ -100,7 +100,7 @@ PDRM/References/                Peters, Bray et al., Nguyen et al., flamelet pap
 PDRM/Errata.lean                remaining errata and an index of all of them
 ERRATA.md                       the errata in plain language
 TYPOS.md                        cross-reference and typographical errors in Mueller (2020)
-docs/errata.tex, errata.pdf     the errata, typeset
+errata.tex, errata.pdf          the errata, typeset
 GITHUB_SETUP.md                 how to build this on GitHub, step by step
 scripts/                        the exact-arithmetic re-check
 lakefile.toml, lean-toolchain   Lean 4.20.0 and the matching Mathlib release
