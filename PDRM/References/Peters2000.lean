@@ -1,7 +1,7 @@
 import PDRM.Basic
 
 /-!
-# Peters (2000): effective Lewis numbers (Walker notes P1–P3)
+# Peters (2000): effective Lewis numbers (errata P1–P3)
 
 N. Peters, *Turbulent Combustion*, Cambridge University Press (2000). Equation numbers refer
 to that book: the premixed flamelet equations (2.278)–(2.292) of Sections 2.13–2.14 and their
@@ -12,7 +12,7 @@ nonpremixed counterparts (3.147)–(3.154).
 * P2: the filtered mixture fraction diffuses with `D̂ + D`, not `D̂ + D_i` (3.147); the
   relative difference is `(D_i − D)/(D̂ + D)`.
 * P3: the two branches of (2.291)/(3.153) are limits of the single expression
-  `L̂e_i = (D̂ + D)/(D̂ + D_i)` (Walker Eq. 7.4); the turbulent branch `D̂/(D̂ + D_i)` assigns
+  `L̂e_i = (D̂ + D)/(D̂ + D_i)` (`effLe`); the turbulent branch `D̂/(D̂ + D_i)` assigns
   `L̂e_i < 1` to a unity-Lewis species, the single expression does not.
 -/
 
@@ -60,19 +60,20 @@ theorem P2_relative_difference (Dh D Di : ℝ) (h : Dh + D ≠ 0) :
 
 /-! ## P3 -/
 
-/-- Walker notes Eq. (7.4): the effective Lewis number `L̂e_i = (D̂ + D)/(D̂ + D_i)`. -/
+/-- The effective Lewis number `L̂e_i = (D̂ + D)/(D̂ + D_i)`, which has both branches of (2.291)
+and (3.153) as limits. -/
 def effLe (Dh D Di : ℝ) : ℝ := (Dh + D) / (Dh + Di)
 
 /-- The turbulent branch of (2.291) and (3.153), `D̂/(D̂ + D_i)`. -/
 def turbBranch (Dh Di : ℝ) : ℝ := Dh / (Dh + Di)
 
-/-- **P3.** In the thin reaction zone (`D̂ = 0`), Eq. (7.4) gives the molecular value
+/-- **P3.** In the thin reaction zone (`D̂ = 0`), `effLe` gives the molecular value
 `D/D_i` of (2.291). -/
 theorem effLe_laminar (D Di : ℝ) : effLe 0 D Di = D / Di := by
   unfold effLe
   simp
 
-/-- **P3.** Eq. (7.4) gives `L̂e_i = 1` to a unity-Lewis species (`D_i = D`) for every `D̂`. -/
+/-- **P3.** `effLe` gives `L̂e_i = 1` to a unity-Lewis species (`D_i = D`) for every `D̂`. -/
 theorem effLe_unity (Dh D : ℝ) (h : Dh + D ≠ 0) : effLe Dh D D = 1 := by
   unfold effLe
   exact div_self h
@@ -86,14 +87,14 @@ theorem turbBranch_lt_one (Dh Di : ℝ) (hDh : 0 < Dh) (hDi : 0 < Di) :
   rw [div_lt_one hpos]
   linarith
 
-/-- **P3.** The turbulent branch is Eq. (7.4) without `D` in the numerator:
+/-- **P3.** The turbulent branch is `effLe` without `D` in the numerator:
 `(D̂ + D)/(D̂ + D_i) − D̂/(D̂ + D_i) = D/(D̂ + D_i)`, which vanishes only as `D̂ → ∞`. -/
 theorem effLe_sub_turbBranch (Dh D Di : ℝ) :
     effLe Dh D Di - turbBranch Dh Di = D / (Dh + Di) := by
   unfold effLe turbBranch
   ring
 
-/-- **P3.** Eq. (7.4) tends to unity as `D̂` grows: `L̂e_i − 1 = (D − D_i)/(D̂ + D_i)`. -/
+/-- **P3.** `effLe` tends to unity as `D̂` grows: `L̂e_i − 1 = (D − D_i)/(D̂ + D_i)`. -/
 theorem effLe_sub_one (Dh D Di : ℝ) (h : Dh + Di ≠ 0) :
     effLe Dh D Di - 1 = (D - Di) / (Dh + Di) := by
   unfold effLe

@@ -57,7 +57,7 @@ theorem eq7 {ι : Type*} (s : Finset ι) (f : Flow) (Z Λ : PJet) (T CP : MJet)
 
 /-! ## The generalized progress variable: Eqs. (9)–(14) -/
 
-/-- **Eqs. (9)–(12); Walker notes, Proposition 1.** Define `Λ` pointwise through a reference
+/-- **Eqs. (9)–(12).** Define `Λ` pointwise through a reference
 species, `Y_R = f_R(Z, Λ)` with `∂f_R/∂Λ ≠ 0`, and define `ṁ_Λ` by Eq. (11). Then the
 reference-species equation holds exactly when `Λ` obeys its transport equation (12). No
 assumption about the other species is used. -/
@@ -112,7 +112,7 @@ def linRef (lam yeq yeq' yeq'' yu yu' yu'' : ℝ) : MJet where
 theorem linRef_ΛΛ (lam yeq yeq' yeq'' yu yu' yu'' : ℝ) :
     (linRef lam yeq yeq' yeq'' yu yu' yu'').ΛΛ = 0 := rfl
 
-/-- **Walker notes item Q2.** For the linear reference, `∂Y_R/∂Λ = Y_eq − Y_u`, which vanishes
+/-- **Erratum Q2.** For the linear reference, `∂Y_R/∂Λ = Y_eq − Y_u`, which vanishes
 exactly where the equilibrium and unburned values coincide (at the streams, `Z = 0` and
 `Z = 1`). -/
 theorem linRef_Λ_eq_zero_iff (lam yeq yeq' yeq'' yu yu' yu'' : ℝ) :
@@ -120,7 +120,7 @@ theorem linRef_Λ_eq_zero_iff (lam yeq yeq' yeq'' yu yu' yu'' : ℝ) :
   show yeq - yu = 0 ↔ yeq = yu
   exact sub_eq_zero
 
-/-- **Walker notes item Q2.** Where `∂f/∂Λ = 0` the reference equation does not determine
+/-- **Erratum Q2.** Where `∂f/∂Λ = 0` the reference equation does not determine
 `ṁ_Λ`: if `ℒ[f] + ṁ_R = 0` every value satisfies it, and otherwise none does. The formula
 `ṁ_Λ = (ℒ[f] + ṁ_R)/(∂f/∂Λ)` is then a `0/0` limit. (Lean defines `x/0 = 0`, so the
 formula would silently return `0`; the theorems in this project always carry `∂f/∂Λ ≠ 0`

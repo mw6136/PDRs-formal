@@ -4,15 +4,15 @@ import PDRM.Basic
 # Mueller (2020), Section 4: equilibrium manifold with differential diffusion
 
 Eqs. (56)–(62). `D` is the thermal diffusivity `λ/(ρ c_p)` (the diffusivity of `Z`, `Λ`, and
-`T`), and `Le_k = D/D_k` (Walker notes, items A3 and Q8).
+`T`), and `Le_k = D/D_k` (see `temperature_diffusivity` and erratum Q8).
 
 Contents:
 * the splitting of the Curtiss–Hirschfelder flux (57) into a unity-Lewis part and a
   differential-diffusion flux, and the zero net flux that the correction velocity enforces;
-* the geometric drift identity behind the brackets of (60) (Walker notes Eq. B.1);
+* the geometric (curvature) form of the drift brackets of (60);
 * **Eq. (60) exactly as printed**, from the species equation (56)–(57);
-* the temperature equation (61): the corrected form (Walker Eq. 6.2), the exact condition
-  under which the printed form holds, and a counterexample (erratum E1).
+* the temperature equation (61): the corrected form, the condition under which the printed
+  form holds, and a counterexample (erratum E1).
 -/
 
 noncomputable section
@@ -23,7 +23,7 @@ namespace Mueller2020
 
 /-! ## The species flux: Eqs. (56)–(57) -/
 
-/-- **Eqs. (56)–(57); Walker notes Eqs. (2.6)–(2.7).** One gradient component of the
+/-- **Eqs. (56)–(57).** One gradient component of the
 Curtiss–Hirschfelder flux with correction velocity `Vc`, `−ρ Y_k V_k`, is a unity-Lewis flux
 `ρD ∂Y_k/∂x` plus the differential-diffusion flux
 `q_k = ρD (1/Le_k − 1) ∂Y_k/∂x + ρ Y_k (D/(Le_k W) ∂W/∂x − Vc)`. -/
@@ -50,7 +50,7 @@ theorem eq57_sum_zero {ι : Type*} (s : Finset ι) (ρ D W gW : ℝ) (Le Y g : �
     ← Finset.mul_sum, ← Finset.mul_sum, ← Finset.mul_sum, hY, hg, ← hS]
   ring
 
-/-- **Walker notes item Q6.** The correction-velocity terms are required for mass
+/-- **Erratum Q6.** The correction-velocity terms are required for mass
 conservation, whatever their size: without them the differential-diffusion fluxes need not
 sum to zero. Two species with `Le = (1/2, 1)`, uniform molar mass, `ρD = 1`, and gradients
 `(1, −1)` (so that `Σ ∂Y_k/∂x = 0`) give `Σ ρD (1/Le_k − 1) ∂Y_k/∂x = 1`. -/
@@ -59,7 +59,7 @@ theorem eq57_no_correction_counterexample :
       = 1 := by
   norm_num [Fin.sum_univ_two]
 
-/-! ## Geometric form of the drift: Walker notes Eq. (B.1) -/
+/-! ## Geometric form of the drift -/
 
 /-- The drift bracket multiplying `(1/Le_k − 1) ∂Y_k/∂Z` in (60):
 `¼ ∂(ρχ_ZZ)/∂Z + ¼ (χ_ZZ/D) ∂(ρD)/∂Z + ¼ (χ_ZΛ/χ_ZZ) ∂(ρχ_ZZ)/∂Λ + ¼ (χ_ZΛ/D) ∂(ρD)/∂Λ
@@ -73,9 +73,9 @@ def driftΛ (ρ D χΛΛ χZΛ ρχΛΛ_Λ ρχΛΛ_Z ρD_Λ ρD_Z κΛ : ℝ) :
   1 / 4 * ρχΛΛ_Λ + 1 / 4 * (χΛΛ / D) * ρD_Λ + 1 / 4 * (χZΛ / χΛΛ) * ρχΛΛ_Z
     + 1 / 4 * (χZΛ / D) * ρD_Z + ρ * κΛ * Real.sqrt (D * χΛΛ / 2)
 
-/-- **Walker notes Eq. (B.1).** Write `M_Z = ∇·(ρD∇Z) = s κ_Z + n·∇s` with `s = ρD|∇Z|`,
+/-- **Curvature form of the drift.** Write `M_Z = ∇·(ρD∇Z) = s κ_Z + n·∇s` with `s = ρD|∇Z|`,
 `n = ∇Z/|∇Z|`, and `κ_Z = ∇·n` (product rule). If `g = s² = ρD·ρχ_ZZ/2` is a function on
-the manifold (assumption D2: `∇g = g_Z ∇Z + g_Λ ∇Λ`), then
+the manifold (`∇g = g_Z ∇Z + g_Λ ∇Λ`), then
 `n·∇s = (g_Z r² + g_Λ ∇Z·∇Λ)/(2 r s)` with `r = |∇Z|`, and `M_Z` equals the bracket of (60).
 Here `dot = ∇Z·∇Λ`, so `χ_ZZ = 2D r²` and `χ_ZΛ = 2D dot`. -/
 theorem driftZ_geometric (ρ D r dot κZ MZ ρχZZ_Z ρχZZ_Λ ρD_Z ρD_Λ : ℝ)
@@ -93,14 +93,12 @@ theorem driftZ_geometric (ρ D r dot κZ MZ ρχZZ_Z ρχZZ_Λ ρD_Z ρD_Λ : �
   rw [hM]
   unfold driftZ
   rw [hsq]
-  first
-    | linear_combination
-        ((1 / 4) * (D)⁻¹ * (r)⁻¹ ^ 2 * D * ρχZZ_Z * r ^ 2 + (1 / 4) * (D)⁻¹ * (r)⁻¹ ^ 2 * D * ρχZZ_Λ * dot + (1 / 2) * (D)⁻¹ * (r)⁻¹ ^ 2 * D * ρD_Z * r ^ 4 + (1 / 2) * (D)⁻¹ * (r)⁻¹ ^ 2 * D * ρD_Λ * dot * r ^ 2) * mul_inv_cancel₀ hρ' +
-        ((1 / 4) * (r)⁻¹ ^ 2 * ρχZZ_Z * r ^ 2 + (1 / 2) * (r)⁻¹ ^ 2 * ρD_Z * r ^ 4 + (1 / 2) * (r)⁻¹ ^ 2 * ρD_Λ * dot * r ^ 2 - (1 / 2) * ρD_Z * r ^ 2 - (1 / 2) * ρD_Λ * dot) * mul_inv_cancel₀ hD' +
-        ((1 / 4) * (r)⁻¹ * ρχZZ_Z * r + (1 / 2) * (r)⁻¹ * ρD_Z * r ^ 3 + (1 / 2) * (r)⁻¹ * ρD_Λ * dot * r + (1 / 4) * ρχZZ_Z + (1 / 2) * ρD_Z * r ^ 2 + (1 / 2) * ρD_Λ * dot) * mul_inv_cancel₀ hr'
-    | (field_simp; ring)
+  linear_combination
+    ((1 / 4) * (D)⁻¹ * (r)⁻¹ ^ 2 * D * ρχZZ_Z * r ^ 2 + (1 / 4) * (D)⁻¹ * (r)⁻¹ ^ 2 * D * ρχZZ_Λ * dot + (1 / 2) * (D)⁻¹ * (r)⁻¹ ^ 2 * D * ρD_Z * r ^ 4 + (1 / 2) * (D)⁻¹ * (r)⁻¹ ^ 2 * D * ρD_Λ * dot * r ^ 2) * mul_inv_cancel₀ hρ' +
+    ((1 / 4) * (r)⁻¹ ^ 2 * ρχZZ_Z * r ^ 2 + (1 / 2) * (r)⁻¹ ^ 2 * ρD_Z * r ^ 4 + (1 / 2) * (r)⁻¹ ^ 2 * ρD_Λ * dot * r ^ 2 - (1 / 2) * ρD_Z * r ^ 2 - (1 / 2) * ρD_Λ * dot) * mul_inv_cancel₀ hD' +
+    ((1 / 4) * (r)⁻¹ * ρχZZ_Z * r + (1 / 2) * (r)⁻¹ * ρD_Z * r ^ 3 + (1 / 2) * (r)⁻¹ * ρD_Λ * dot * r + (1 / 4) * ρχZZ_Z + (1 / 2) * ρD_Z * r ^ 2 + (1 / 2) * ρD_Λ * dot) * mul_inv_cancel₀ hr'
 
-/-- **Walker notes Eq. (B.1), `Λ` version.** The same identity with the roles of `Z` and `Λ`
+/-- **Curvature form of the drift, `Λ` version.** The same identity with the roles of `Z` and `Λ`
 exchanged: `M_Λ = ∇·(ρD∇Λ)` equals the bracket multiplying `(1/Le_k − 1) ∂Y_k/∂Λ` in (60)
 when `ρD·ρχ_ΛΛ/2` is a function on the manifold. Here `r = |∇Λ|` and `dot = ∇Z·∇Λ`. -/
 theorem driftΛ_geometric (ρ D r dot κΛ MΛ ρχΛΛ_Λ ρχΛΛ_Z ρD_Λ ρD_Z : ℝ)
@@ -118,12 +116,10 @@ theorem driftΛ_geometric (ρ D r dot κΛ MΛ ρχΛΛ_Λ ρχΛΛ_Z ρD_Λ ρD
   rw [hM]
   unfold driftΛ
   rw [hsq]
-  first
-    | linear_combination
-        ((1 / 4) * (D)⁻¹ * (r)⁻¹ ^ 2 * D * ρχΛΛ_Λ * r ^ 2 + (1 / 4) * (D)⁻¹ * (r)⁻¹ ^ 2 * D * ρχΛΛ_Z * dot + (1 / 2) * (D)⁻¹ * (r)⁻¹ ^ 2 * D * ρD_Λ * r ^ 4 + (1 / 2) * (D)⁻¹ * (r)⁻¹ ^ 2 * D * ρD_Z * dot * r ^ 2) * mul_inv_cancel₀ hρ' +
-        ((1 / 4) * (r)⁻¹ ^ 2 * ρχΛΛ_Λ * r ^ 2 + (1 / 2) * (r)⁻¹ ^ 2 * ρD_Λ * r ^ 4 + (1 / 2) * (r)⁻¹ ^ 2 * ρD_Z * dot * r ^ 2 - (1 / 2) * ρD_Λ * r ^ 2 - (1 / 2) * ρD_Z * dot) * mul_inv_cancel₀ hD' +
-        ((1 / 4) * (r)⁻¹ * ρχΛΛ_Λ * r + (1 / 2) * (r)⁻¹ * ρD_Λ * r ^ 3 + (1 / 2) * (r)⁻¹ * ρD_Z * dot * r + (1 / 4) * ρχΛΛ_Λ + (1 / 2) * ρD_Λ * r ^ 2 + (1 / 2) * ρD_Z * dot) * mul_inv_cancel₀ hr'
-    | (field_simp; ring)
+  linear_combination
+    ((1 / 4) * (D)⁻¹ * (r)⁻¹ ^ 2 * D * ρχΛΛ_Λ * r ^ 2 + (1 / 4) * (D)⁻¹ * (r)⁻¹ ^ 2 * D * ρχΛΛ_Z * dot + (1 / 2) * (D)⁻¹ * (r)⁻¹ ^ 2 * D * ρD_Λ * r ^ 4 + (1 / 2) * (D)⁻¹ * (r)⁻¹ ^ 2 * D * ρD_Z * dot * r ^ 2) * mul_inv_cancel₀ hρ' +
+    ((1 / 4) * (r)⁻¹ ^ 2 * ρχΛΛ_Λ * r ^ 2 + (1 / 2) * (r)⁻¹ ^ 2 * ρD_Λ * r ^ 4 + (1 / 2) * (r)⁻¹ ^ 2 * ρD_Z * dot * r ^ 2 - (1 / 2) * ρD_Λ * r ^ 2 - (1 / 2) * ρD_Z * dot) * mul_inv_cancel₀ hD' +
+    ((1 / 4) * (r)⁻¹ * ρχΛΛ_Λ * r + (1 / 2) * (r)⁻¹ * ρD_Λ * r ^ 3 + (1 / 2) * (r)⁻¹ * ρD_Z * dot * r + (1 / 4) * ρχΛΛ_Λ + (1 / 2) * ρD_Λ * r ^ 2 + (1 / 2) * ρD_Z * dot) * mul_inv_cancel₀ hr'
 
 /-! ## Eq. (60) as printed -/
 
@@ -133,7 +129,7 @@ the manifold), mixture molar mass `W`, and the other species `Ym m` with Lewis n
 `ρD∇Y_k + ρD ε_k ∇Y_k + ρD g1 ∇W − Σ_m ρD g2_m ∇Y_m − Σ_m ρD g3_m ∇W` where
 `ε_k = 1/Le_k − 1`, `g1 = Y_k/(Le_k W)`, `g2_m = Y_k/Le_m`, `g3_m = Y_k Y_m/(W Le_m)`, together
 with the equations for `Z` and `Λ` and the geometric drift `∇·(ρD∇Z) = bZ`,
-`∇·(ρD∇Λ) = bΛ` (`bZ`, `bΛ` the brackets `driftZ`, `driftΛ`, by Walker Eq. B.1), gives (60)
+`∇·(ρD∇Λ) = bΛ` (`bZ`, `bΛ` the brackets `driftZ`, `driftΛ`; see `driftZ_geometric`), gives (60)
 term for term. `ε`, `g1`, `g2 m`, `g3 m` carry the derivatives written in (60) as
 `∂/∂Z(Y_k/(Le_k W))` and so on. -/
 theorem eq60 {ι : Type*} (s : Finset ι) (f : Flow) (Z Λ : PJet) (Y Le W ε g1 : MJet)
@@ -236,7 +232,7 @@ theorem enthFlux_comp (f : Flow) (Yk W T : MJet) (Z Λ : PJet) :
   simp only [Flow.enthFlux, PJet.dot, MJet.comp, Flow.mix, Flow.chi, Mix.B]
   ring
 
-/-- **Walker notes Eq. (2.9).** The correction velocity turns `c_{p,k}/c_p` into
+/-- **Enthalpy flux.** The correction velocity turns `c_{p,k}/c_p` into
 `c_{p,k}/c_p − 1`: with `Σ c_{p,k} Y_k = c_p`,
 `Σ_k (c_{p,k}/c_p)(a_k/Le_k − Y_k Σ_m a_m/Le_m) = Σ_k (c_{p,k}/c_p − 1) a_k/Le_k`. -/
 theorem enthalpy_flux_identity {ι : Type*} (s : Finset ι) (cp : ℝ) (c a Le Y : ι → ℝ)
@@ -256,7 +252,7 @@ theorem enthalpy_flux_identity {ι : Type*} (s : Finset ι) (cp : ℝ) (c a Le Y
     ring
   rw [h1, h2, hsum, div_self hcp, one_mul]
 
-/-- **Eq. (61), corrected (Walker notes Eq. 6.2).** The hypothesis is the temperature
+/-- **Eq. (61), corrected (erratum E1).** The hypothesis is the temperature
 equation (58) with the Curtiss–Hirschfelder flux (57) inserted; `hm = Σ h_k ṁ_k`. Then
 `∂T/∂Λ ṁ_Λ = ℒ[T] − hm/c_p + ℬ[T, c_p]/c_p
   + Σ_k (c_{p,k}/c_p − 1) Le_k⁻¹ (ℬ[Y_k, T] + (Y_k/W) ℬ[W, T])`. -/
@@ -318,8 +314,8 @@ theorem eq61_printed_iff {ι : Type*} (s : Finset ι) (f : Flow) (Z Λ : PJet) (
     linear_combination h + he
 
 /-- **Eq. (61) with unity Lewis numbers.** If every `Le_k = 1`, `Σ Y_k = 1`, and
-`Σ c_{p,k} Y_k = c_p`, the corrected and printed last groups coincide, which is why the
-printed (61) is right only in that case (Walker notes, Appendix D). -/
+`Σ c_{p,k} Y_k = c_p`, the corrected and printed last groups coincide, so the printed (61)
+holds in that case (`eq61_printed_iff` gives the general condition). -/
 theorem eq61_unity_Le {ι : Type*} (s : Finset ι) (m : Mix) (T W : MJet) (Y : ι → MJet)
     (Le cpk : ι → ℝ) (cp : ℝ) (hcp : cp ≠ 0) (hLe : ∀ k ∈ s, Le k = 1)
     (hY : ∑ k ∈ s, (Y k).v = 1) (hsum : ∑ k ∈ s, cpk k * (Y k).v = cp) :
@@ -341,7 +337,7 @@ def lastGroupPrinted {ι : Type*} (s : Finset ι) (m : Mix) (cp : ℝ) (cpk : ι
     (Y : ι → MJet) (T : MJet) : ℝ :=
   ∑ k ∈ s, (cpk k / cp - 1) * m.B (Y k) T
 
-/-- Last group of (61) corrected (Walker notes Eq. 6.2). -/
+/-- Last group of (61) corrected (erratum E1). -/
 def lastGroupCorrected {ι : Type*} (s : Finset ι) (m : Mix) (cp : ℝ) (cpk Le : ι → ℝ)
     (Y : ι → MJet) (W T : MJet) : ℝ :=
   ∑ k ∈ s, (cpk k / cp - 1) * (1 / Le k) * (m.B (Y k) T + (Y k).v / W.v * m.B W T)
@@ -359,7 +355,7 @@ theorem eq61_counterexample :
       = -1 / 2 := by
   norm_num [lastGroupCorrected, lastGroupPrinted, Fin.sum_univ_two, Mix.B]
 
-/-- **Walker notes item Q8.** If temperature diffused with `r ρD` for a constant `r ≠ 1`
+/-- **Erratum Q8.** If temperature diffused with `r ρD` for a constant `r ≠ 1`
 (that is, if the `D` of `Z` and `Λ` were not the thermal diffusivity), its manifold equation
 would acquire the drift `(r − 1)(T_Z M_Z + T_Λ M_Λ)` and a rescaled mixing term; the
 drift-free form of (61) needs `r = 1`. In `hT` the diffusion term is `r ∇·(ρD∇T)` and `S`

@@ -17,11 +17,11 @@ import PDRM.References.Flamelets
 This file proves the errata items that do not belong to a single section of the papers, and
 then lists, for every erratum with mathematical content, the theorems that settle it. Each
 entry of the index is an `example` that names the theorem, so a misspelled or missing name
-makes the build fail. `ERRATA.md` gives the same list in plain language.
+makes the build fail. `ERRATA.md` and `docs/errata.pdf` give the same list in plain language.
 
-Item labels follow Section 9 of the notes (`unified_manifold_differential_diffusion.pdf`):
-E = equation error, Q = statement needing qualification. N, P, B, and G label the items for
-Novoselov et al. (2021), Peters (2000), Bray et al. (2005), and Nguyen et al. (2010).
+Item labels follow `ERRATA.md`. For Mueller (2020), E marks an equation error and Q a
+statement that needs qualification; N, P, B, and G label the items for Novoselov et al.
+(2021), Peters (2000), Bray et al. (2005), and Nguyen et al. (2010).
 -/
 
 noncomputable section
@@ -37,32 +37,20 @@ The two agree when `ẇ_k = ṁ_k/ρ`. -/
 theorem e3_source_notation (ρ mdot : ℝ) (hρ : ρ ≠ 0) : ρ * (mdot / ρ) = mdot := by
   linear_combination mdot * mul_inv_cancel₀ hρ
 
-/-! ## E5: the reference species in (M54) -/
-
-/-- **E5, counterexample.** The hypotheses used for E5 in the notes, a prescribed reference
-(`∂Ỹ_R/∂t = ∂Ỹ_R/∂x = 0`) with the molecular terms at first order, do not make the
-generalized Lagrangian derivative of the reference vanish: a nonzero divergence of its
-conditional turbulent flux is consistent with them. So (M54) is correct as printed and the
-term vanishes only under the conditions of Proposition 3 of the notes. -/
-theorem e5_counterexample :
-    ∃ P Yt Yx u Fx M Dstar : ℝ, P ≠ 0 ∧ Yt = 0 ∧ Yx = 0 ∧ M = 0 ∧
-      Dstar = Yt + u * Yx + Fx / P + M ∧ Dstar ≠ 0 :=
-  ⟨1, 0, 0, 0, 1, 0, 1, one_ne_zero, rfl, rfl, rfl, by norm_num, one_ne_zero⟩
-
 /-! ## Q4: when a solution of (M30) has a pseudo-time -/
 
-/-- **Q4, Eq. (6.7) of the notes.** Suppose a pseudo-time `t(Z, Λ)` exists with
-`(∂t/∂Λ)_Z = ρ/ṁ*_Λ` and `t` constant along `dΛ/dZ = b`, so that `∂t/∂Z = −bρ/ṁ*_Λ`. Write
-`P = ρ/ṁ*_Λ` and `Q = bρ/ṁ*_Λ` as functions on the manifold. Differentiating
-`∂t/∂Λ = P` in `Z` and `∂t/∂Z = −Q` in `Λ` gives two expressions for the single mixed
-partial that `MJet` stores (so `t` is twice continuously differentiable), and these force
-`∂P/∂Z + ∂Q/∂Λ = 0`, which is (6.7). -/
+/-- **Q4.** Suppose a pseudo-time `t(Z, Λ)` exists with `(∂t/∂Λ)_Z = ρ/ṁ*_Λ` and `t` constant
+along `dΛ/dZ = b`, so that `∂t/∂Z = −bρ/ṁ*_Λ`. Write `P = ρ/ṁ*_Λ` and `Q = bρ/ṁ*_Λ` as
+functions on the manifold. Differentiating `∂t/∂Λ = P` in `Z` and `∂t/∂Z = −Q` in `Λ` gives
+two expressions for the single mixed partial that `MJet` stores (so `t` is twice continuously
+differentiable), and these force `∂P/∂Z + ∂Q/∂Λ = 0`. -/
 theorem q4_pseudo_time (t P Q : MJet) (hΛZ : t.ZΛ = P.Z) (hZΛ : t.ZΛ = -Q.Λ) :
     P.Z + Q.Λ = 0 := by
   linear_combination hZΛ - hΛZ
 
-/-- **Q4, converse fails.** If (6.7) is violated at a point, no twice-differentiable
-pseudo-time exists there. -/
+/-- **Q4, no pseudo-time.** Where `∂P/∂Z + ∂Q/∂Λ ≠ 0`, no twice-differentiable pseudo-time
+exists, so a solution of (M30) with independently modeled `b` and `ṁ*_Λ` is not an unsteady
+flamelet there. -/
 theorem q4_no_pseudo_time (P Q : MJet) (h : P.Z + Q.Λ ≠ 0) :
     ¬ ∃ t : MJet, t.ZΛ = P.Z ∧ t.ZΛ = -Q.Λ := by
   rintro ⟨t, h1, h2⟩
@@ -72,26 +60,22 @@ theorem q4_no_pseudo_time (P Q : MJet) (h : P.Z + Q.Λ ≠ 0) :
 
 /-! ### Mueller (2020), equation errors -/
 
--- E1 (M61): corrected form, exact condition for the printed form, counterexample.
+-- E1 (M61): corrected form, condition for the printed form, unity-Lewis case, counterexample.
 example := @Mueller2020.eq61_corrected
 example := @Mueller2020.eq61_printed_iff
-example := @Mueller2020.eq61_counterexample
 example := @Mueller2020.eq61_unity_Le
+example := @Mueller2020.eq61_counterexample
 -- E2 (M23): the first expression needs the second derivative.
 example := @Mueller2020.eq23_exact
 example := @Mueller2020.eq23_rearranged
 example := @Mueller2020.eq23_printed_counterexample
 -- E3 (M56): notation.
 example := @e3_source_notation
--- E4 (M16): general form, exact condition for the printed form, counterexample.
+-- E4 (M16): general form, condition for the printed form, counterexample.
 example := @Mueller2020.eq16_general
 example := @Mueller2020.eq16_printed
 example := @Mueller2020.eq16_printed_iff
 example := @Mueller2020.eq16_printed_counterexample
--- E5 (M54): reclassified; the term vanishes exactly when the turbulent flux divergence does.
-example := @Mueller2020.eq54_reference_lagrangian
-example := @Mueller2020.prop3_molecular_cancel
-example := @e5_counterexample
 
 /-! ### Mueller (2020), statements that need qualification -/
 
@@ -102,10 +86,13 @@ example := @Mueller2020.q2_source_undetermined
 example := @Mueller2020.eq22_mixing_term_zero_iff
 example := @Mueller2020.linRef_ΛΛ
 example := @Bray2005.eq10_eq_mueller16
--- Q4: pseudo-time condition (6.7).
+-- Q4: a pseudo-time exists only if ∂(ρ/ṁ*_Λ)/∂Z + ∂(bρ/ṁ*_Λ)/∂Λ = 0.
 example := @q4_pseudo_time
 example := @q4_no_pseudo_time
--- Q5: the "effective advection" terms combine into physical-space diffusion, Eq. (5.11).
+example := @Mueller2020.eq30
+example := @Mueller2020.eq34
+-- Q5: the "effective advection" terms combine with molecular diffusion into
+-- physical-space diffusion of the conditional means.
 example := @Mueller2020.eq52_molecular_combine
 -- Q6: (M60) is correct; it needs ρD·ρχ on the manifold; the correction velocity is needed.
 example := @Mueller2020.eq60
@@ -120,6 +107,14 @@ example := @Mueller2020.temperature_diffusivity
 -- Q9: a position-dependent kernel does not commute with differentiation.
 example := @Mueller2020.q9_variable_kernel
 
+/-! ### Mueller (2020), checked and found correct -/
+
+-- (M54): the reference term vanishes exactly when the divergence of its conditional
+-- turbulent flux does; it need not vanish outside the equilibrium limit.
+example := @Mueller2020.eq54_reference_lagrangian
+example := @Mueller2020.reference_molecular_cancel
+example := @Mueller2020.eq54_reference_term_nonzero
+
 /-! ### Novoselov et al. (2021) -/
 
 -- N1 (Conclusions): zero χ_ΛΛ is the nonpremixed limit, not the premixed one.
@@ -129,6 +124,7 @@ example := @Novoselov2021.conclusions_premixed_counterexample
 -- N2 (Eqs. 48–50): the alignment model is realizable for every δ_Z exactly when |s| ≤ 1.
 example := @Novoselov2021.alignment_realizable_iff
 example := @Novoselov2021.eq50_realizable
+example := @Novoselov2021.alignment_sign
 
 /-! ### Peters (2000) -/
 
@@ -143,6 +139,7 @@ example := @Peters2000.effLe_laminar
 example := @Peters2000.effLe_unity
 example := @Peters2000.turbBranch_lt_one
 example := @Peters2000.effLe_sub_turbBranch
+example := @Peters2000.effLe_sub_one
 
 /-! ### Bray et al. (2005) -/
 
@@ -159,10 +156,13 @@ example := @Bray2005.source_sign
 -- G1: (19) is inconsistent with Σ Y_i = 1 for non-unity Lewis numbers.
 example := @Nguyen2010.eq19_sum_constraint
 example := @Nguyen2010.eq19_counterexample
--- G2: the argument of erfc⁻¹ in (25) leaves (0, 2) for rich mixtures.
+-- G2: the argument of erfc⁻¹ in (25) leaves (0, 2) for rich mixtures; the map in (M64)
+-- avoids the problem.
 example := @Mueller2020.nguyen25_arg_out_of_range
 example := @Mueller2020.nguyen25_arg_gt_two_iff
 example := @Mueller2020.nguyen25_rich_cases
+example := @Mueller2020.zmap_mem
+example := @Mueller2020.zmap_one
 -- G3: a small progress-variable dissipation rate is not the nonpremixed limit.
 example := @Mueller2020.aligned_chiΛΛ_zero_iff
 

@@ -229,7 +229,7 @@ def to_lean(p, rename=None):
 
 
 def drift_certificate(names_map, hyp_names):
-    """The `linear_combination` certificate for Walker Eq. (B.1) (`driftZ_geometric` and
+    """The `linear_combination` certificate for the curvature form of the drift (`driftZ_geometric` and
     `driftΛ_geometric`), with the variable names of `names_map` and the nonzero hypotheses
     `hyp_names` = {"rho": "hρ'", "D": "hD'", "r": "hr'"}."""
     rho, D, r, dot, k, c1, c2, d1, d2 = V("rho D r dot kap c1 c2 d1 d2")

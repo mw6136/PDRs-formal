@@ -12,7 +12,9 @@ second sample-space derivatives (`SJet`). Notation: `K = ⟨ρχ_ZZ|ζη⟩P̄/2
 Contents: the primary closure hypothesis and why its coefficients are forced (Eqs. 46–50),
 the cancellation that turns the closed fluxes into the sample-space mixing operator
 (Eq. 51), the source terms under first-order closure (Eqs. 51–53), the equilibrium limit
-(Eq. 55), and Walker's Propositions 2 and 3 and Eq. (5.11).
+(Eq. 55), the closure being exact when `Y = F(Z, Λ)`, the combination of molecular diffusion
+with the "effective advection" terms (erratum Q5), and the generalized Lagrangian derivative
+of the reference species in (54).
 -/
 
 noncomputable section
@@ -68,10 +70,10 @@ theorem eq49_coefficients (K Kc : SJet) (ζ η A B C : ℝ)
   · linear_combination h2
   · linear_combination h3
 
-/-- **Walker notes, Proposition 2.** If `Y = F(Z, Λ)` exactly, the exact flux (46) equals the
+/-- **The closure is exact on a manifold.** If `Y = F(Z, Λ)` exactly, the exact flux (46) equals the
 closed flux (49) with `Ỹ = F`: here `G = 2⟨ρD ∇Y·∇Z|ζη⟩P̄ = 2(F_ζ K + F_η Kc)`,
 `⟨ρYχ_ZZ|ζη⟩P̄/2 = F K`, and `⟨ρYχ_ZΛ|ζη⟩P̄/2 = F Kc`. -/
-theorem prop2_exact_for_manifold (F K Kc : SJet) (G Q1z Q2l : ℝ)
+theorem eq49_exact_for_manifold (F K Kc : SJet) (G Q1z Q2l : ℝ)
     (hG : G = 2 * (F.z * K.v + F.l * Kc.v))
     (hQ1 : Q1z = F.z * K.v + F.v * K.z)
     (hQ2 : Q2l = F.l * Kc.v + F.v * Kc.l) :
@@ -111,7 +113,7 @@ theorem eq51_mixing_chi (Y K Kc Kl : SJet) (ρP χZZ χZΛ χΛΛ : ℝ)
   ring
 
 /-- **Eqs. (51)–(52), source terms.** With first-order closure
-`⟨Y ṁ_Λ|ζη⟩ = Ỹ ⟨ṁ_Λ|ζη⟩` (Walker closure C3), the `Λ`-source term of (45), minus `Ỹ` times
+`⟨Y ṁ_Λ|ζη⟩ = Ỹ ⟨ṁ_Λ|ζη⟩`, the `Λ`-source term of (45), minus `Ỹ` times
 that of (44), is `−∂Ỹ/∂η ⟨ṁ_Λ|ζη⟩P̄`. `Q` is the sample-space jet of `⟨ṁ_Λ|ζη⟩P̄` and
 `YQl = ∂/∂η (⟨Y ṁ_Λ|ζη⟩P̄)`. -/
 theorem eq52_sources (Y Q : SJet) (YQl : ℝ) (hC3 : YQl = Y.l * Q.v + Y.v * Q.l) :
@@ -127,9 +129,9 @@ theorem eq55 (ρ χZZ χZΛ χΛΛ mk mΛ : ℝ) (Y : SJet)
     Y.l * (ρ * mΛ) = ρ * χZZ / 2 * Y.zz + ρ * χZΛ * Y.zl + ρ * χΛΛ / 2 * Y.ll + ρ * mk := by
   linear_combination ρ * h
 
-/-! ## The generalized Lagrangian derivative: Walker notes Eq. (5.11) and Proposition 3 -/
+/-! ## The generalized Lagrangian derivative -/
 
-/-- **Walker notes Eq. (5.11); erratum Q5.** Under first-order closure (`Y = Ỹ(ζ, η; x, t)` on
+/-- **Erratum Q5.** Under first-order closure (`Y = Ỹ(ζ, η; x, t)` on
 the conditioning surface) the fourth to eighth terms of (52) — molecular diffusion and the
 four "effective advection" terms — combine into physical-space diffusion of the conditional
 mean plus a drift `(∂a/∂ζ + ∂c/∂η) ∂Ỹ/∂x`. One direction `x_j`; `a = ⟨ρD ∂Z/∂x_j|ζη⟩P̄`,
@@ -142,16 +144,16 @@ theorem eq52_molecular_combine (Y Yz Yl Yx Yzx Ylx a ax az azx c cx cl clx Rx : 
       = -Rx + Yx * (az + cl) := by
   ring
 
-/-- **Walker notes Proposition 3, case (i); erratum E5.** If the reference is a function of the
+/-- **Eq. (54), molecular terms of the reference.** If the reference is a function of the
 manifold coordinates pointwise, `Y_R = f(Z, Λ)` with `f` independent of `(x, t)`, the
 molecular terms of the generalized Lagrangian derivative of the reference cancel. Per
 direction: `∂/∂x_j ⟨ρD ∂Y_R/∂x_j⟩P̄ = f_ζ a_x + f_η c_x`,
 `∂²/∂x_j∂ζ ⟨ρD Y_R ∂Z/∂x_j⟩P̄ = f_ζ a_x + f a_ζx`, and likewise for `Λ`. -/
-theorem prop3_molecular_cancel (f fz fl ax azx cx clx : ℝ) :
+theorem reference_molecular_cancel (f fz fl ax azx cx clx : ℝ) :
     -(fz * ax + fl * cx) + (fz * ax + f * azx) - f * azx + (fl * cx + f * clx) - f * clx = 0 := by
   ring
 
-/-- **Erratum E5.** With the reference prescribed only as a conditional mean,
+/-- **Eq. (54), the reference term.** With the reference prescribed only as a conditional mean,
 `Ỹ_R = f(ζ, η)` (so `∂Ỹ_R/∂t = ∂Ỹ_R/∂x = 0`), and the molecular terms at first order, the
 generalized Lagrangian derivative of the reference in (54) equals the divergence of its
 conditional turbulent flux divided by `ρ̄P̃`. It therefore vanishes exactly when that
@@ -170,6 +172,16 @@ theorem eq54_reference_lagrangian (P Yt Yx u Fx M Dstar : ℝ) (hP : P ≠ 0)
   · intro h0
     rw [h0, zero_div]
     ring
+
+/-- **Eq. (54), the reference term need not vanish.** The hypotheses of
+`eq54_reference_lagrangian` (a prescribed reference, with the molecular terms at first order)
+are consistent with a nonzero divergence of the reference's conditional turbulent flux, and
+then the term is nonzero: here it equals 1. Outside the equilibrium limit, the term can be
+dropped only where that divergence vanishes. -/
+theorem eq54_reference_term_nonzero :
+    ∃ P Yt Yx u Fx M Dstar : ℝ, P ≠ 0 ∧ Yt = 0 ∧ Yx = 0 ∧ M = 0 ∧
+      Dstar = Yt + u * Yx + Fx / P + M ∧ Dstar ≠ 0 :=
+  ⟨1, 0, 0, 0, 1, 0, 1, one_ne_zero, rfl, rfl, rfl, by norm_num, one_ne_zero⟩
 
 end Mueller2020
 

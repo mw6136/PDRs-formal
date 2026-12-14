@@ -109,7 +109,7 @@ def MJet.comp (F : MJet) (Z Λ : PJet) : PJet where
 
 /-- Local transport data at one point: density `ρ`, diffusivity `D`, velocity `u`, and the
 gradient of `ρD`. In the differential-diffusion files `D` is the thermal diffusivity
-`λ/(ρ c_p)`, which is also the diffusivity of `Z`, `Λ`, and `T` (Walker notes, item A3). -/
+`λ/(ρ c_p)`, which is also the diffusivity of `Z`, `Λ`, and `T`. -/
 structure Flow where
   /-- density -/
   ρ : ℝ
@@ -156,20 +156,20 @@ theorem adv_comp (f : Flow) (F : MJet) (Z Λ : PJet) :
   simp only [adv, MJet.comp]
   ring
 
-/-- Chain rule for the diffusion term (Walker notes Eq. 2.12):
+/-- Chain rule for the diffusion term:
 `∇·(ρD ∇F) = F_Z ∇·(ρD ∇Z) + F_Λ ∇·(ρD ∇Λ) + ℒ[F]`. -/
 theorem diff_comp (f : Flow) (F : MJet) (Z Λ : PJet) :
     f.diff (F.comp Z Λ) = F.Z * f.diff Z + F.Λ * f.diff Λ + (f.mix Z Λ).L F := by
   simp only [diff, MJet.comp, mix, chi, Mix.L, PJet.dot]
   ring
 
-/-- Gradient products on the manifold (Walker notes Eq. 2.12): `ρD ∇a·∇b = ℬ[a, b]`. -/
+/-- Gradient products on the manifold: `ρD ∇a·∇b = ℬ[a, b]`. -/
 theorem dot_comp (f : Flow) (a b : MJet) (Z Λ : PJet) :
     f.ρ * f.D * PJet.dot (a.comp Z Λ) (b.comp Z Λ) = (f.mix Z Λ).B a b := by
   simp only [PJet.dot, MJet.comp, mix, chi, Mix.B]
   ring
 
-/-- Divergence of a flux `ρD g ∇ψ` on the manifold (Walker notes Eq. C.1):
+/-- Divergence of a flux `ρD g ∇ψ` on the manifold:
 `∇·(ρD g ∇ψ) = g (ψ_Z ∇·(ρD∇Z) + ψ_Λ ∇·(ρD∇Λ) + ℒ[ψ]) + ℬ[g, ψ]`. -/
 theorem diffWith_comp (f : Flow) (g ψ : MJet) (Z Λ : PJet) :
     f.diffWith (g.comp Z Λ) (ψ.comp Z Λ)
@@ -177,7 +177,7 @@ theorem diffWith_comp (f : Flow) (g ψ : MJet) (Z Λ : PJet) :
   simp only [diffWith, diff, MJet.comp, mix, chi, Mix.L, Mix.B, PJet.dot]
   ring
 
-/-- Realizability of the dissipation rates (Cauchy–Schwarz; Walker notes §6.6):
+/-- Realizability of the dissipation rates (Cauchy–Schwarz):
 `χ_ZΛ² ≤ χ_ZZ χ_ΛΛ`, for any diffusivity. -/
 theorem chi_sq_le (f : Flow) (Z Λ : PJet) :
     (f.chi Z Λ) ^ 2 ≤ f.chi Z Z * f.chi Λ Λ := by
@@ -191,8 +191,8 @@ theorem chi_sq_le (f : Flow) (Z Λ : PJet) :
     positivity
   linarith
 
-/-- The second-order part of the manifold operator is positive semidefinite
-(Walker notes §6.6): `χ_ZZ p² + 2χ_ZΛ p q + χ_ΛΛ q² = 2D |p∇Z + q∇Λ|² ≥ 0` for `D ≥ 0`. -/
+/-- The second-order part of the manifold operator is positive semidefinite:
+`χ_ZZ p² + 2χ_ZΛ p q + χ_ΛΛ q² = 2D |p∇Z + q∇Λ|² ≥ 0` for `D ≥ 0`. -/
 theorem mix_quadratic_nonneg (f : Flow) (hD : 0 ≤ f.D) (Z Λ : PJet) (p q : ℝ) :
     0 ≤ f.chi Z Z * p ^ 2 + 2 * f.chi Z Λ * p * q + f.chi Λ Λ * q ^ 2 := by
   have key : f.chi Z Z * p ^ 2 + 2 * f.chi Z Λ * p * q + f.chi Λ Λ * q ^ 2

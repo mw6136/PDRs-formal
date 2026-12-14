@@ -1,0 +1,475 @@
+% Errata for Mueller (2020) and Novoselov, Perry, and Mueller (2021), with the Lean theorems
+% that settle each item. Build with: pdflatex errata.tex (twice, for the table of contents).
+\documentclass[11pt]{article}
+
+\usepackage[letterpaper, margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath, amssymb}
+\usepackage{stmaryrd}
+\usepackage{array, booktabs, longtable}
+\usepackage{microtype}
+\usepackage{newunicodechar}
+\usepackage{xcolor}
+\definecolor{linkblue}{rgb}{0, 0, 0.45}
+\usepackage[colorlinks=true, linkcolor=linkblue, citecolor=linkblue, urlcolor=linkblue]{hyperref}
+
+% Greek letters that appear in Lean theorem names
+\newunicodechar{Λ}{\ensuremath{\Lambda}}
+
+\newcommand{\Le}{\mathrm{Le}}
+\newcommand{\Leh}{\widehat{\mathrm{Le}}}
+\newcommand{\Dh}{\widehat{D}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\st}{\mathrm{st}}
+
+% Lean theorem names: typewriter, with a line break allowed after each underscore (with a
+% penalty, so that lines break between names where they can).
+% \lean{name} is relative to the namespace of the section (set by \leanns, which prints
+% nothing); \leanfull{Prefix.name} is relative to PDRM.
+\newcommand{\leanbreaks}{\def\_{\textunderscore\penalty200\relax}}
+\newcommand{\lean}[1]{{\ttfamily\leanbreaks #1}}
+\newcommand{\leanfull}[1]{{\ttfamily\leanbreaks #1}}
+\newcommand{\leanns}[1]{}
+\newcommand{\leanline}[1]{\par\nobreak\smallskip
+  {\footnotesize\raggedright\interlinepenalty=10000 \textit{Lean:} #1\par}}
+% Start a section on a new page unless there is room for its heading, introduction, and the
+% first row of its table. (A forced break here, rather than needspace, keeps longtable from
+% repeating a table head above the heading; \penalty0 lets a pending page break happen first,
+% so that \pagetotal measures the current page.)
+\newcommand{\sectionbreak}[1][0.33]{\par\penalty0
+  \ifdim\dimexpr\pagegoal - \pagetotal\relax < #1\textheight\relax \newpage \fi}
+
+% Errata tables: No., Location, As printed (or Statement), Correction (or Qualification).
+% The optional argument is the width of the Location column as a fraction of \textwidth.
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\rowgap}{\\ \addlinespace[5pt]}
+\newenvironment{erratatable}[3][0.13]%
+  {\begingroup\small
+   \begin{longtable}{@{}L{0.05\textwidth}L{#1\textwidth}%
+     L{\dimexpr 0.45\textwidth - #1\textwidth\relax}%
+     L{\dimexpr 0.5\textwidth - 6\tabcolsep\relax}@{}}
+   \toprule
+   No. & Location & #2 & #3 \\
+   \midrule
+   \endfirsthead
+   \toprule
+   No. & Location & #2 & #3 \\
+   \midrule
+   \endhead
+   \endfoot
+   \bottomrule
+   \endlastfoot}%
+  {\end{longtable}\endgroup}
+
+\title{\textbf{Errata for Physically Derived Manifold Models\\
+of Multi-Modal Turbulent Combustion}\\[0.8ex]
+\large Mueller (2020), Novoselov, Perry, and Mueller (2021), and the earlier work they build
+on, with a Lean~4 proof or counterexample for each item}
+
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract} \noindent
+Mueller~\cite{mueller2020} and Novoselov, Perry, and Mueller~\cite{novoselov2021} derived
+two-dimensional manifold equations in the mixture fraction $Z$ and a generalized progress
+variable $\Lambda$ for multi-modal turbulent combustion. This document lists the errors with
+mathematical content found in the two papers and in the work they build on or compare against,
+by Peters~\cite{peters2000}, Bray et al.~\cite{bray2005}, and Nguyen et
+al.~\cite{nguyen2010}, with the correction for each. Each item is checked against a Lean~4
+formalization~\cite{lean4, mathlib} of the two papers, with a proof of the corrected
+statement from the paper's own hypotheses, a proof of the condition under which the printed
+statement holds, or a counterexample. In~\cite{mueller2020}, the temperature equation with
+differential diffusion, Eq.~(61), is missing a factor $1/\Le_k$ and a molar-mass term; three
+other equations need a correction or a stated assumption, and nine statements need
+qualification, among them the identification of the nonpremixed manifold equations with the
+unsteady flamelet equations, which for independently modeled coefficients requires a
+compatibility condition. In~\cite{novoselov2021}, zero generalized progress variable
+dissipation rate corresponds to nonpremixed, not premixed, combustion, and the alignment model
+for the cross-dissipation rate is realizable for every transition thickness precisely when its
+constant satisfies $\lvert s \rvert \le 1$. The earlier work contributes eight items, among
+them a missing factor $1/2$ in Peters' Eq.~(2.292), a missing factor 2 and a sign error in
+Bray et al., and a species equation in Nguyen et al.\ that, for non-unity Lewis numbers, is
+inconsistent with $\sum_i Y_i = 1$. Cross-reference, typographical, and reference-list
+errors are listed separately.
+\end{abstract}
+
+\tableofcontents
+
+\section{Scope and conventions}
+
+Every item below was checked in the Lean~4 proof assistant~\cite{lean4} with the Mathlib
+library~\cite{mathlib}; the source is at \url{https://github.com/mw6136/PDRs-Lean}. At each
+point of space and time, the derivations of~\cite{mueller2020, novoselov2021} are algebraic
+identities among the values of fields and their derivatives, and the formalization works at
+that level: transport equations, closures, and modeling assumptions enter the Lean statements
+as explicit hypotheses. Each item ends with a line that names the theorems that settle it and
+the kind of result:
+\begin{itemize}
+\item \emph{proof}: the corrected statement is proved from the paper's own hypotheses;
+\item \emph{iff}: the condition under which the printed statement holds is proved, in both
+  directions;
+\item \emph{counterexample}: a specific state is exhibited in which the printed statement
+  fails.
+\end{itemize}
+Theorem names are relative to the namespace of the section: \texttt{PDRM.Mueller2020} in
+Section~\ref{sec:mueller}, \texttt{PDRM.Novoselov2021} in Section~\ref{sec:novoselov}, and
+\texttt{PDRM.Peters2000}, \texttt{PDRM.Bray2005}, and \texttt{PDRM.Nguyen2010} in
+Sections~\ref{sec:peters}--\ref{sec:nguyen}. A name with a prefix, such as
+\leanfull{Errata.q4\_pseudo\_time}, is relative to \texttt{PDRM}. The file
+\texttt{PDRM/Errata.lean} names every theorem cited here, so a missing or renamed theorem
+makes the build fail.
+
+Equation numbers (M$\cdot$) refer to~\cite{mueller2020}, and its page numbers are those of the
+journal (287--305); for the other works, equation numbers are their own. The items
+for~\cite{mueller2020} are grouped into equation errors (E) and statements that need
+qualification (Q), and the items for~\cite{novoselov2021, peters2000, bray2005, nguyen2010}
+are labeled N, P, B, and G. Cross-reference, notation, typographical, and reference-list errors
+in~\cite{mueller2020} have no mathematical content; they are listed in \texttt{TYPOS.md} in the
+repository.
+
+\paragraph{Notation.} As in~\cite{mueller2020}, the scalar dissipation rates are
+\begin{equation}
+\chi_{ZZ} \equiv 2\,D\,\lvert \nabla Z \rvert^2 \;, \qquad
+\chi_{Z\Lambda} \equiv 2\,D\,[\nabla Z \cdot \nabla \Lambda] \;, \qquad
+\chi_{\Lambda\Lambda} \equiv 2\,D\,\lvert \nabla \Lambda \rvert^2 \;,
+\end{equation}
+and the mixing operator and the gradient bilinear form on the manifold are
+\begin{align}
+\mathcal{L}[F] &\equiv \frac{\rho\,\chi_{ZZ}}{2}\,\frac{\partial^2 F}{\partial Z^2}
+  + \rho\,\chi_{Z\Lambda}\,\frac{\partial^2 F}{\partial Z\,\partial \Lambda}
+  + \frac{\rho\,\chi_{\Lambda\Lambda}}{2}\,\frac{\partial^2 F}{\partial \Lambda^2} \;, \\ \\
+\mathcal{B}[a, b] &\equiv \frac{\rho\,\chi_{ZZ}}{2}\,\frac{\partial a}{\partial Z}\,
+  \frac{\partial b}{\partial Z}
+  + \frac{\rho\,\chi_{Z\Lambda}}{2} \left( \frac{\partial a}{\partial Z}\,
+  \frac{\partial b}{\partial \Lambda} + \frac{\partial a}{\partial \Lambda}\,
+  \frac{\partial b}{\partial Z} \right)
+  + \frac{\rho\,\chi_{\Lambda\Lambda}}{2}\,\frac{\partial a}{\partial \Lambda}\,
+  \frac{\partial b}{\partial \Lambda} \;,
+\end{align}
+where $F$, $a$, and $b$ are functions of $Z$ and $\Lambda$. By the chain rule,
+$\mathcal{B}[a, b] = \rho\,D\,[\nabla a \cdot \nabla b]$.
+
+\sectionbreak
+\section{Mueller (2020)}
+\label{sec:mueller}
+\leanns{Mueller2020}
+
+\noindent The theorems of this section are in the files of \texttt{PDRM/Mueller2020/} unless a
+prefix is given.
+
+\subsection{Equation errors}
+
+\begin{erratatable}{As printed}{Correction}
+E1 & (M61), p.~297 & Last group $\sum_k (c_{p,k}/c_p - 1)\,\mathcal{B}[Y_k, T]$ &
+$\sum_k (c_{p,k}/c_p - 1)\,\Le_k^{-1} \bigl( \mathcal{B}[Y_k, T] + (Y_k/W)\,\mathcal{B}[W, T]
+\bigr)$. The factor $1/\Le_k$ and the molar-mass gradient are missing; the printed form is
+correct only for unity Lewis numbers.
+\leanline{proof \lean{eq61\_corrected}; iff \lean{eq61\_printed\_iff}; proof for unity Lewis
+numbers \lean{eq61\_unity\_Le}; counterexample \lean{eq61\_counterexample} (two species with
+$\Le = (1/2, 1)$, for which the two last groups differ by $-1/2$).}
+\rowgap
+E2 & (M23), p.~291 & First expression:
+$(\partial Y_k/\partial \Lambda)\,\dot{m}_\Lambda
+= (\rho\,\chi_{\Lambda\Lambda}/2)\,\partial Y_k/\partial \Lambda$. &
+$(\rho\,\chi_{\Lambda\Lambda}/2)\,\partial^2 Y_k/\partial \Lambda^2$, which is (M20) without
+$\dot{m}_k$. The rearranged second expression of (M23) is correct.
+\leanline{proof \lean{eq23\_exact}, \lean{eq23\_rearranged}; counterexample
+\lean{eq23\_printed\_counterexample}.}
+\rowgap
+E3 & (M56), p.~296 & Source $\rho\,\dot{w}_k$. &
+$\dot{m}_k$, as in (M58) and (M60)--(M62); otherwise $\dot{w}_k$ must be defined as
+$\dot{m}_k/\rho$.
+\leanline{notation only, \leanfull{Errata.e3\_source\_notation}.}
+\rowgap
+E4 & (M16), p.~291 & $(\rho\,\chi_{ZZ}/2)\,(\dd^2 Y_{R,\mathrm{eq}}/\dd Z^2)\,\Lambda$. &
+In general, the term is $(\rho\,\chi_{ZZ}/2)\,[\Lambda\,\dd^2 Y_{R,\mathrm{eq}}/\dd Z^2
++ {(1 - \Lambda)}\,\dd^2 Y_{R,\mathrm{u}}/\dd Z^2]$. The printed form assumes a linearly mixed
+unburned state ($\dd^2 Y_{R,\mathrm{u}}/\dd Z^2 = 0$), true for unity Lewis numbers; the
+assumption should be stated.
+\leanline{proof \lean{eq16\_general}, and \lean{eq16\_printed} under the assumption; iff
+\lean{eq16\_printed\_iff}; counterexample \lean{eq16\_printed\_counterexample}.}
+\end{erratatable}
+
+\sectionbreak
+\subsection{Statements that need qualification}
+
+\begin{erratatable}[0.15]{Statement}{Qualification}
+Q1 & (M4)--(M5), pp.~289--290 & The ``coordinate transformation'' from physical space and
+time to the manifold coordinates, $(t, x_j) \rightarrowtriangle (Z, \Lambda)$. &
+Four variables cannot be mapped invertibly onto two. Equations (M4)--(M5) are the chain rule
+for a presumed dependence $Y_k = Y_k(Z, \Lambda)$. No time-like coordinate survives, which is
+what makes the result an equilibrium manifold.
+\leanline{none needed: every theorem states the presumed dependence as a hypothesis
+(\texttt{MJet.comp}).}
+\rowgap
+Q2 & Section~2.1, p.~290 & ``the only requirement \ldots\ is that it vary monotonically
+\ldots\ to avoid division by zero'' &
+The requirement is $\partial f/\partial \Lambda \neq 0$, a property of the chosen $f$. For
+(M15), it fails at $Z = 0$ and $Z = 1$, where $Y_{R,\mathrm{eq}} = Y_{R,\mathrm{u}}$, and
+$\dot{m}_\Lambda$ is a $0/0$ limit there.
+\leanline{proof \lean{linRef\_Λ\_eq\_zero\_iff}, \lean{q2\_source\_undetermined}.}
+\rowgap
+Q3 & Section~2.2.1, p.~291 & Bray et al.\ ``incorrectly stated that the first term \ldots\ is
+absent in the asymptotic limit of premixed combustion'' &
+For a linear normalized progress variable (the definition attributed to Bray et al.), the
+$\chi_{\Lambda\Lambda}$ term vanishes identically, so their statement is correct for that
+definition. It fails only for nonlinear references, and the criticism should be restricted
+accordingly.
+\leanline{iff \lean{eq22\_mixing\_term\_zero\_iff}; proof \lean{linRef\_ΛΛ},
+\leanfull{Bray2005.eq10\_eq\_mueller16}.}
+\rowgap
+Q4 & Section~2.2.2, p.~292 & (M30)--(M31) ``are exactly the same as the `unsteady'
+nonpremixed flamelet equations'' &
+True for any family of unsteady flamelets, with
+$\dot{m}^*_\Lambda = \rho\,(\partial \Lambda/\partial t)_Z$ and
+$b = (\partial \Lambda/\partial Z)_t$. Conversely, a solution with independently modeled $b$
+and $\dot{m}^*_\Lambda$ has a pseudo-time only if
+$\partial(\rho/\dot{m}^*_\Lambda)/\partial Z + \partial(b\,\rho/\dot{m}^*_\Lambda)/\partial
+\Lambda = 0$.
+\leanline{proof \leanfull{Errata.q4\_pseudo\_time}; no pseudo-time where the condition
+fails, \leanfull{Errata.q4\_no\_pseudo\_time}; (M30) and (M34), \lean{eq30},
+\lean{eq34}.}
+\rowgap
+Q5 & Text after (M52), p.~295 & The last four terms ``represent an effective advection
+velocity in mixture fraction and generalized progress variable space'' &
+Individually, yes; but combined with the fourth term (molecular diffusion), the sample-space
+advection cancels. Under first-order closure, the net effect is physical-space diffusion of the
+conditional means plus a drift proportional to their gradient, both of which vanish for
+spatially uniform conditional means.
+\leanline{proof \lean{eq52\_molecular\_combine}.}
+\rowgap
+Q6 & Section~4, pp.~296--297 & (M60) as a general result; the molar-mass and correction terms
+``are generally small'' &
+(M60) is correct. In three dimensions, it requires $\rho\,\chi_{ZZ}$,
+$\rho\,\chi_{\Lambda\Lambda}$, and $\rho\,D$ to be functions on the manifold, since their $Z$
+and $\Lambda$ derivatives appear; the curvature form of the drift uses that
+$(\rho\,D)(\rho\,\chi_{ZZ})$ and $(\rho\,D)(\rho\,\chi_{\Lambda\Lambda})$ are. The
+correction-velocity terms are required for $\sum_k Y_k = 1$, whatever their size.
+\leanline{proof \lean{eq60} (as printed), \lean{driftZ\_geometric},
+\lean{driftΛ\_geometric}, \lean{eq57\_sum\_zero}; counterexample without the correction
+velocity, \lean{eq57\_no\_correction\_counterexample}.}
+\rowgap
+Q7 & Section~4, p.~297 & The formulation ``can accommodate non-unity Lewis numbers without any
+of these issues'' &
+With differential diffusion, the formulation needs the curvatures $\kappa_Z$ and
+$\kappa_\Lambda$ and derivatives of the dissipation rates, and $\dot{m}_\Lambda$ couples to
+every species through the correction velocity.
+\leanline{proof \lean{eq60}, \lean{eq62}.}
+\rowgap
+Q8 & Section~2 vs.\ Section~4 & $D$ is ``the molecular diffusivity'' (Section~2). &
+For (M58), (M60), and (M61), $D$ must be the thermal diffusivity $\lambda/(\rho\,c_p)$, with
+$\Le_k = D/D_k$; this should be stated in Section~4.
+\leanline{proof \lean{temperature\_diffusivity} (a temperature diffusivity $r\,\rho\,D$ with
+$r \neq 1$ adds a drift).}
+\rowgap
+Q9 & (M35), p.~293 & Kernel $G(x'_j - x_j; t, x_j)$. &
+A kernel that varies with $(t, x_j)$ does not commute with differentiation; (M43)--(M45)
+assume commutation.
+\leanline{counterexample \lean{q9\_variable\_kernel}; the commutation is an explicit
+assumption of \lean{FilterCalculus}.}
+\end{erratatable}
+
+\sectionbreak[0.34]
+\subsection{Checked and found correct}
+
+\noindent The other equations of~\cite{mueller2020} formalized in the project hold as printed.
+One of them deserves a remark.
+
+\paragraph{(M54) and the sentence after (M55).} The sentence says that the generalized
+Lagrangian derivative of the reference species disappears from (M54) in the equilibrium
+limit. That is correct, since in that limit every generalized Lagrangian derivative is
+dropped. Outside it, take the reference prescribed as a conditional mean,
+$\widetilde{Y}_R = f(\zeta, \lambda)$, so that $\partial \widetilde{Y}_R/\partial t = 0$ and
+$\partial \widetilde{Y}_R/\partial x_j = 0$, with the molecular terms cancelling at first
+order. The term then reduces to the divergence of the reference's conditional turbulent flux
+divided by $\bar{\rho}\,\widetilde{P}$, and it vanishes precisely when that divergence does:
+for example, when $Y_R = f(Z, \Lambda)$ holds pointwise, or under gradient-transport closure
+of the flux, but not in general.
+\leanline{iff \lean{eq54\_reference\_lagrangian}; proof of the molecular cancellation for
+pointwise $Y_R = f(Z, \Lambda)$, \lean{reference\_molecular\_cancel}; a state that satisfies
+the other hypotheses and in which the term equals 1, \lean{eq54\_reference\_term\_nonzero}.}
+
+\sectionbreak
+\section{Novoselov, Perry, and Mueller (2021)}
+\label{sec:novoselov}
+\leanns{Novoselov2021}
+
+\noindent The theorems of this section are in the files of \texttt{PDRM/Novoselov2021/}.
+
+\begin{erratatable}{As printed}{Correction}
+N1 & Section~5 (Conclusions) & ``zero generalized progress variable dissipation rate
+corresponds to premixed combustion'' &
+``\ldots\ corresponds to \emph{nonpremixed} combustion.'' By realizability,
+$\chi_{\Lambda\Lambda} = 0$ forces $\chi_{Z\Lambda} = 0$, and Eq.~(26) becomes the
+nonpremixed Eq.~(35), as Section~3.2.2 says.
+\leanline{proof \lean{chiΛΛ\_zero\_imp\_chiZΛ\_zero}, \lean{chiΛΛ\_zero\_gives\_eq35};
+counterexample \lean{conclusions\_premixed\_counterexample}.}
+\rowgap
+N2 & Eqs. \mbox{(48)--(50)}, Section~4.2 &
+$a = s \tanh[2\,(Z_\st - Z)/\delta_Z]$, with $s$ positive, zero, or negative, and $\delta_Z$
+``a free parameter in the model.'' &
+The alignment $a$ is the cosine of the angle between $\nabla Z$ and $\nabla \Lambda$,
+Eq.~(47), so the model must satisfy $\lvert a \rvert \le 1$. It does so at every $Z$ in
+$[0, 1]$ for every $\delta_Z > 0$ precisely when $\lvert s \rvert \le 1$, and then Eq.~(50)
+gives $\chi_{Z\Lambda}^2 \le \chi_{ZZ}\,\chi_{\Lambda\Lambda}$. The bound should be stated,
+since $s$ is to be determined from LES or RANS data; the value used, $s = 1$, satisfies it.
+\leanline{iff \lean{alignment\_realizable\_iff}; proof \lean{eq50\_realizable}; the sign
+pattern described in the text, \lean{alignment\_sign}.}
+\end{erratatable}
+
+\noindent Checked and found correct: Eq.~(7), which is (M13); the orthogonalization
+(11)--(12) and Eq.~(16); the total derivative (15)/(17); the equivalence of (13)/(18) with (7);
+Eq.~(19); the projection (22); Eq.~(29); the limits (33)--(36), including the zeros of
+$\dot{m}_\Lambda$ on the S-curve; the gradients (39)--(40); and the profiles (41)--(46),
+including the normalization at $Z_\st$, footnote~5, the maximum of the $\alpha = 3$,
+$\beta = 4$ profile at $Z = 2/5 < 1/2$, and the deconvolution (45). The description of
+Scholtissek et al.~\cite{scholtissek2020} is accurate: their Eqs.~(22) and (27) are
+Eqs.~(14) and (13) of~\cite{novoselov2021}, and the cross-dissipation rate enters through
+Eq.~(16).
+\leanline{proof \lean{scholtissek22\_eq\_eq14}, \lean{eq16}.}
+
+\sectionbreak
+\section{Peters (2000)}
+\label{sec:peters}
+\leanns{Peters2000}
+
+\noindent The theorems of this section are in \texttt{PDRM/References/Peters2000.lean} unless
+a prefix is given. Equation numbers are those of~\cite{peters2000}.
+
+\begin{erratatable}{As printed}{Correction}
+P1 & (2.292) & Mixing term
+$\partial(\rho\,\chi\,\Leh_i^{-1}\,\partial \psi_i/\partial G)/\partial G$. &
+$\partial[\rho\,\chi\,(2\,\Leh_i)^{-1}\,\partial \psi_i/\partial G]/\partial G$, from (2.278)
+and (2.285) with (2.289)--(2.291); the factor $1/2$ is missing.
+\leanline{proof \lean{P1\_reaction\_zone}, \lean{P1\_outside}; counterexample
+\lean{P1\_printed\_differs}.}
+\rowgap
+P2 & (3.147) & Diffusivity $\Dh + D_i$ for the filtered mixture fraction. &
+$\Dh + D$: a single mixture fraction diffuses with its own molecular diffusivity. The relative
+difference, $(D_i - D)/(\Dh + D)$, is immaterial where (3.153) is used ($\Dh \gg D, D_i$).
+\leanline{proof \lean{P2\_relative\_difference}.}
+\rowgap
+P3 & (2.291), (3.153) & Effective Lewis number with a molecular branch, $D/D_i$, and a
+turbulent branch, $\Dh/(\Dh + D_i)$. &
+Both branches are limits of the single expression $\Leh_i = (\Dh + D)/(\Dh + D_i)$. The
+turbulent branch assigns $\Leh_i < 1$ to a unity-Lewis species whenever $\Dh$ is finite; the
+single expression gives it $\Leh_i = 1$.
+\leanline{proof \lean{effLe\_laminar}, \lean{effLe\_unity}, \lean{turbBranch\_lt\_one},
+\lean{effLe\_sub\_turbBranch}, \lean{effLe\_sub\_one}.}
+\end{erratatable}
+
+\noindent Peters' planar drift, Eqs.~(3.139)--(3.140), agrees with the planar part of (M60).
+\leanline{proof \leanfull{Flamelets.peters\_3\_139}.}
+
+\sectionbreak
+\section{Bray, Domingo, and Vervisch (2005)}
+\label{sec:bray}
+\leanns{Bray2005}
+
+\noindent The theorems of this section are in \texttt{PDRM/References/Bray2005.lean}. Bray et
+al.~\cite{bray2005} define the dissipation rates without the factor 2 used
+in~\cite{mueller2020}; for example, $\chi_{Z,c} = D\,[\nabla Z \cdot \nabla c]$.
+
+\begin{erratatable}{As printed}{Correction}
+B1 & Eq.~(5) & Cross term $(\partial^2 Y_i/\partial c\,\partial Z)\,\rho\,\chi_{Z,c}$. &
+$2\,(\partial^2 Y_i/\partial c\,\partial Z)\,\rho\,\chi_{Z,c}$. Their Eq.~(11) for $A$ has the
+factor 2, so Eqs.~(10)--(12) are right.
+\leanline{proof \lean{eq5}; iff \lean{eq5\_printed\_iff}; counterexample
+\lean{eq5\_cross\_term\_nonzero}.}
+\rowgap
+B2 & Text after Eq.~(12) & $\dot{\omega}_c = \dot{\omega}_F/(Y_{F0}\,Z - Y_F^\mathrm{Eq})$. &
+$\dot{\omega}_c = -\dot{\omega}_F/(Y_{F0}\,Z - Y_F^\mathrm{Eq})$, since
+$\partial Y_F/\partial c = -(Y_{F0}\,Z - Y_F^\mathrm{Eq})$ for definition (9); this is the form
+used in their Eq.~(19).
+\leanline{proof \lean{eq9\_dYdc}; counterexample \lean{source\_sign}.}
+\end{erratatable}
+
+\noindent Their Eqs.~(10)--(12) are (M16) with $Y_{R,\mathrm{u}} = Y_{F0}\,Z$ and
+$\chi = 2\,\chi^\mathrm{B}$, where $\chi^\mathrm{B}$ is their dissipation rate.
+\leanline{proof \lean{eq10\_eq\_mueller16}.}
+
+\sectionbreak
+\section{Nguyen, Vervisch, Subramanian, and Domingo (2010)}
+\label{sec:nguyen}
+\leanns{Nguyen2010}
+
+\noindent The theorems of this section are in \texttt{PDRM/References/Nguyen2010.lean} unless
+a prefix is given. Nguyen et al.~\cite{nguyen2010} define
+$\chi_{jk} = [\lambda/(\rho\,c_p)]\,\nabla \phi_j \cdot \nabla \phi_k$, without the factor 2;
+with that convention, their mixing operator is $\mathcal{L}$ (\lean{mixing\_eq\_L}).
+
+\begin{erratatable}{As printed}{Correction}
+G1 & Eq.~(19) & Species equation with $1/\Le_i$ on the mixing term and no
+differential-diffusion drift or correction velocity. &
+Summed over species, it forces $\sum_i \Le_i^{-1}\,\mathcal{L}[Y_i] = 0$, so for non-unity
+Lewis numbers it is not consistent with $\sum_i Y_i = 1$.
+\leanline{proof \lean{eq19\_sum\_constraint}; counterexample \lean{eq19\_counterexample}.}
+\rowgap
+G2 & Eq.~(25) & $b(Z) = b_s \exp\{-2\,[\mathrm{erfc}^{-1}(Z/Z_s)]^2\}$, said to vanish at the
+fuel stream. &
+The argument must satisfy $Z/Z_s < 2$, so the profile is defined only for
+$Z < 2\,Z_s = 0.354$ and vanishes at $Z = 2\,Z_s$, not at the fuel stream. The rich flames at
+$\phi = 2.8$ ($Z_R = 0.38$) and $\phi = 3.5$ are outside that range. The map in (M64) sends
+$[0, 1]$ into $[0, 2]$, with the fuel stream mapped to 2, and avoids the problem.
+\leanline{proof \leanfull{Mueller2020.nguyen25\_arg\_gt\_two\_iff},
+\leanfull{Mueller2020.nguyen25\_rich\_cases},
+\leanfull{Mueller2020.nguyen25\_arg\_out\_of\_range}; the fix,
+\leanfull{Mueller2020.zmap\_mem}, \leanfull{Mueller2020.zmap\_one}.}
+\rowgap
+G3 & p.~47 & The nonpremixed limit is said to correspond to a small progress-variable
+dissipation rate. &
+On a nonpremixed flamelet, the gradients are aligned, $\chi_{Yc} = b^2\,\chi_Z$, which vanishes
+only if the progress variable does not vary across the flamelet (\cite{mueller2020},
+Section~2.2.2).
+\leanline{iff \leanfull{Mueller2020.aligned\_chiΛΛ\_zero\_iff}.}
+\end{erratatable}
+
+\begin{thebibliography}{9}
+
+\bibitem{mueller2020}
+M.E. Mueller, Physically-derived reduced-order manifold-based modeling for multi-modal
+turbulent combustion, Combust. Flame 214 (2020) 287--305.
+\url{https://doi.org/10.1016/j.combustflame.2020.01.004}
+
+\bibitem{novoselov2021}
+A.G. Novoselov, B.A. Perry, M.E. Mueller, Two-dimensional manifold equations for multi-modal
+turbulent combustion: Nonpremixed combustion limit and scalar dissipation rates, Combust.
+Flame 231 (2021) 111475. \url{https://doi.org/10.1016/j.combustflame.2021.111475}
+
+\bibitem{peters2000}
+N. Peters, Turbulent Combustion, Cambridge University Press, Cambridge, 2000.
+\url{https://doi.org/10.1017/CBO9780511612701}
+
+\bibitem{bray2005}
+K. Bray, P. Domingo, L. Vervisch, Role of the progress variable in models for partially
+premixed turbulent combustion, Combust. Flame 141 (2005) 431--437.
+\url{https://doi.org/10.1016/j.combustflame.2005.01.017}
+
+\bibitem{nguyen2010}
+P.-D. Nguyen, L. Vervisch, V. Subramanian, P. Domingo, Multidimensional flamelet-generated
+manifolds for partially premixed combustion, Combust. Flame 157 (2010) 43--61.
+\url{https://doi.org/10.1016/j.combustflame.2009.07.008}
+
+\bibitem{lean4}
+L. de Moura, S. Ullrich, The Lean 4 theorem prover and programming language, in: Automated
+Deduction -- CADE 28, Lecture Notes in Computer Science, vol. 12699, Springer, Cham, 2021,
+pp. 625--635. \url{https://doi.org/10.1007/978-3-030-79876-5_37}
+
+\bibitem{mathlib}
+The mathlib Community, The Lean mathematical library, in: Proceedings of the 9th ACM SIGPLAN
+International Conference on Certified Programs and Proofs (CPP 2020), ACM, New York, 2020,
+pp. 367--381. \url{https://doi.org/10.1145/3372885.3373824}
+
+\bibitem{scholtissek2020}
+A. Scholtissek, S. Popp, S. Hartl, H. Olguin, P. Domingo, L. Vervisch, C. Hasse, Derivation
+and analysis of two-dimensional composition space equations for multi-regime combustion
+using orthogonal coordinates, Combust. Flame 218 (2020) 205--217.
+\url{https://doi.org/10.1016/j.combustflame.2020.05.011}
+
+\end{thebibliography}
+
+\end{document}

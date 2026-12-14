@@ -265,7 +265,7 @@ check("eq49 A", Eq(A, -(K.Z + Kc.L)), (1, h49(1, 0, 0)))
 check("eq49 B", Eq(B, K.v), (1, h49(-zeta, 1, 0)))
 check("eq49 C", Eq(C, Kc.v), (1, h49(-eta, 0, 1)))
 Fs = MJet.sym("Fs")
-check_zero("prop2", 2 * (Fs.Z * K.v + Fs.L * Kc.v) - (Fs.Z * K.v + Fs.v * K.Z) - (Fs.L * Kc.v + Fs.v * Kc.L)
+check_zero("eq49_exact_for_manifold", 2 * (Fs.Z * K.v + Fs.L * Kc.v) - (Fs.Z * K.v + Fs.v * K.Z) - (Fs.L * Kc.v + Fs.v * Kc.L)
            - (-(K.Z + Kc.L) * Fs.v + K.v * Fs.Z + Kc.v * Fs.L))
 
 
@@ -292,7 +292,9 @@ check_zero("eq52_molecular_combine",
            -((yzx * a1 + yz * ax) + (ylx * c1 + yl * cx) + Rx) + (yzx * a1 + yz * ax + yx * az + y * azx) - y * azx
            + (ylx * c1 + yl * cx + yx * cl + y * clx) - y * clx - (-Rx + yx * (az + cl)))
 ff, fz, fl = V("ff fz fl")
-check_zero("prop3_molecular_cancel", -(fz * ax + fl * cx) + (fz * ax + ff * azx) - ff * azx + (fl * cx + ff * clx) - ff * clx)
+check_zero("reference_molecular_cancel", -(fz * ax + fl * cx) + (fz * ax + ff * azx) - ff * azx + (fl * cx + ff * clx) - ff * clx)
+assert Fr(1) == 0 + 0 * 0 + Fr(1, 1) + 0
+print("ok    eq54_reference_term_nonzero (D* = 1)")
 
 print("== Weak form (WeakForm.lean) ==")
 # Abstract ring: model fields as atoms. d_j, dt, G are opaque maps; we check the final
@@ -302,11 +304,11 @@ check("G_zero", Eq(G0, 0), (-1, Eq(G0, G0 + G0)))
 evp, Fj, dFj, dZj, dLj, evz, evh = V("evp Fj dFj dZj dLj evz evh")
 GX, GdF, dGpF = V("G[X] G[ev*dF] dj(G[ev*F])")
 # h1 (ring after rw): d(ev*F) = (evz dZ + evh dL) F + ev dF
-check_zero("lemma1_weak h1", (evz * dZj + evh * dLj) * Fj + evp * dFj
+check_zero("cond_div_weak h1", (evz * dZj + evh * dLj) * Fj + evp * dFj
            - ((evz * (Fj * dZj) + evh * (Fj * dLj)) + evp * dFj))
-check("lemma1_weak", Eq(GdF, dGpF - GX), (-1, Eq(dGpF, GX + GdF)))
+check("cond_div_weak", Eq(GdF, dGpF - GX), (-1, Eq(dGpF, GX + GdF)))
 d0, d1, d2, g0, g1, g2 = V("d0G d1G d2G GX0 GX1 GX2")
-check_zero("lemma1_div (ring after rw)", (d0 - g0) + (d1 - g1) + (d2 - g2) - (d0 + d1 + d2 - (g0 + g1 + g2)))
+check_zero("cond_div_weak_sum (ring after rw)", (d0 - g0) + (d1 - g1) + (d2 - g2) - (d0 + d1 + d2 - (g0 + g1 + g2)))
 rq, ru0, ru1, ru2, dtrq, d0r, d1r, d2r, dtZ, dtL = V("rq ru0 ru1 ru2 dt_rq d0_ru0 d1_ru1 d2_ru2 dtZ dtL")
 Zs = V("dZ0 dZ1 dZ2")
 Ls = V("dL0 dL1 dL2")
@@ -317,9 +319,9 @@ lhs_pt = ((evz * dtZ + evh * dtL) * (rho_w * Qw) + evp * dtrq
 rhs_pt = (evp * (dtrq + d0r + d1r + d2r)
           + Qw * (evz * (rho_w * dtZ + rho_w * (us[0] * Zs[0] + us[1] * Zs[1] + us[2] * Zs[2]))
                   + evh * (rho_w * dtL + rho_w * (us[0] * Ls[0] + us[1] * Ls[1] + us[2] * Ls[2]))))
-check_zero("lemma2_weak hpt (ring after rw)", lhs_pt - rhs_pt)
+check_zero("cond_transport_weak hpt (ring after rw)", lhs_pt - rhs_pt)
 DT, D0, D1, D2, GE, GQ = V("dtG d0G d1G d2G GE GQ")
-check("lemma2_weak", Eq(GE, DT + D0 + D1 + D2 - GQ), (-1, Eq(DT + D0 + D1 + D2, GE + GQ)))
+check("cond_transport_weak", Eq(GE, DT + D0 + D1 + D2 - GQ), (-1, Eq(DT + D0 + D1 + D2, GE + GQ)))
 check("pdf_weak", Eq(DT + D0 + D1 + D2, GQ), (-1, Eq(0, DT + D0 + D1 + D2 - GQ)))
 d1v = P.var("d1")
 check("q9 h1", Eq(d1v, 0), (-1, Eq(d1v, d1v * 1 + 1 * d1v)))
@@ -644,8 +646,6 @@ rE, mE = V("rE mE")
 check("e3_source_notation", Eq(rE * (mE / rE), mE), (mE, Eq(rE * inv(rE), 1)))
 tZL, PZ, QL = V("tZL PZ QL")
 check("q4_pseudo_time", Eq(PZ + QL, 0), (1, Eq(tZL, -QL)), (-1, Eq(tZL, PZ)))
-assert Fr(1) == 0 + 0 * 0 + Fr(1, 1) + 0
-print("ok    e5_counterexample (D* = 1)")
 
 print()
 print(f"{COUNT[0]} symbolic checks, {len(FAILURES)} failures")

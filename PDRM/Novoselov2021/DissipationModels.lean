@@ -213,7 +213,7 @@ point exactly when `a² ≤ 1` (`PDRM.Mueller2020.eq65_realizable_iff`). -/
 theorem eq47_realizable (f : Flow) (Z Λ : PJet) : (f.chi Z Λ) ^ 2 ≤ f.chi Z Z * f.chi Λ Λ :=
   f.chi_sq_le Z Λ
 
-/-- **Eqs. (48)–(50), realizability (new erratum).** The modeled alignment must be a cosine,
+/-- **Eqs. (48)–(50), realizability (erratum N2).** The modeled alignment must be a cosine,
 `|a| ≤ 1`. With the transition thickness `δ_Z` a free parameter, as in the paper, the model
 satisfies `|a| ≤ 1` at every `Z ∈ [0, 1]` for every `δ_Z > 0` exactly when `|s| ≤ 1`. The paper
 uses `s = 1`, which is admissible; the text's range "positive, zero, or negative" for `s`
