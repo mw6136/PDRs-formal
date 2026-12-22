@@ -1,0 +1,54 @@
+name: Build
+
+# Runs on every push and pull request, and can be started by hand from the Actions tab.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  lean:
+    name: Compile the Lean proofs
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v6
+
+      # elan installs the Lean version named in the file lean-toolchain.
+      - name: Install Lean
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+            | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      # Fetches Mathlib at the commit pinned in lake-manifest.json and downloads its
+      # precompiled files, so Mathlib itself is not rebuilt (that would take hours).
+      - name: Download Mathlib
+        run: lake exe cache get
+
+      # Compiles every file of the project. A red X here means a proof did not go
+      # through: open this step's log and copy the first line that says "error".
+      - name: Compile the proofs
+        run: lake build
+
+  certificates:
+    name: Check the algebra with exact arithmetic
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Re-check every certificate with exact rational arithmetic
+        run: python3 scripts/check_certificates.py
+
+      - name: Make sure no proof was left unfinished
+        run: |
+          if grep -rn --include='*.lean' -w -e 'sorry' -e 'admit' .; then
+            echo "Found an unfinished proof."; exit 1
+          fi
